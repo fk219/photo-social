@@ -173,7 +173,7 @@ const getSearchController = async (req, res) => {
     }
 
     if (type === "all" || type === "posts") {
-        const match = { caption: pattern };
+        const match = { caption: pattern, hidden: { $ne: true } };
 
         if (blockedAuthorIds.length > 0) {
             match.user = { $nin: blockedAuthorIds };
@@ -214,7 +214,7 @@ const getSearchController = async (req, res) => {
             : rawQuery;
 
         if (tagSeed) {
-            const tagMatch = {};
+            const tagMatch = { hidden: { $ne: true } };
 
             if (rawQuery.startsWith("#")) {
                 tagMatch.caption = new RegExp(
@@ -252,6 +252,7 @@ const getSearchController = async (req, res) => {
 const getTrendingTagsController = async (req, res) => {
     const viewerUsername = req.user?.username ?? null;
     const match = {
+        hidden: { $ne: true },
         createdAt: {
             $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
         },

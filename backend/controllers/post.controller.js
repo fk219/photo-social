@@ -124,7 +124,7 @@ const createPostController = async (req, res) => {
 
 const getPostController = async (req, res) => {
     const posts = await postModel
-        .find({ user: req.user.id })
+        .find({ user: req.user.id, hidden: { $ne: true } })
         .sort({ _id: -1 })
         .populate("user", "username name bio profile_image")
         .lean();

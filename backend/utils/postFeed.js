@@ -11,7 +11,7 @@ const fetchRecentComments = async (postIds) => {
     if (postIds.length === 0) return new Map();
 
     const rows = await commentModel.aggregate([
-        { $match: { post: { $in: postIds }, parent: null } },
+        { $match: { post: { $in: postIds }, parent: null, hidden: { $ne: true } } },
         { $sort: { _id: 1 } },
         {
             $setWindowFields: {
@@ -73,7 +73,7 @@ const fetchPostsPage = async ({
     viewerUsername = null,
     includeRecentComments = false,
 }) => {
-    const query = { ...match };
+    const query = { ...match, hidden: { $ne: true } };
 
     if (cursorId) {
         Object.assign(query, buildCursorMatch(cursorPost, cursorId));

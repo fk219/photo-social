@@ -12,6 +12,7 @@ const messageRouter = require("../routes/message.route");
 const notificationRouter = require("../routes/notification.route");
 const searchRouter = require("../routes/search.route");
 const storyRouter = require("../routes/story.route");
+const moderationRouter = require("../routes/moderation.route");
 const errorHandler = require("../middleware/error.middleware");
 
 const app = express();
@@ -74,6 +75,7 @@ app.use("/api/messages", messageRouter);
 app.use("/api/notifications", notificationRouter);
 app.use("/api/search", searchRouter);
 app.use("/api/stories", storyRouter);
+app.use("/api/moderation", moderationRouter);
 
 app.use((req, res) => {
     res.status(404).json({ message: "API route not found." });

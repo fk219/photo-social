@@ -28,12 +28,18 @@ const postSchema = new mongoose.Schema(
             default: 0,
             min: 0,
         },
+        hidden: {
+            type: Boolean,
+            default: false,
+            index: true,
+        },
     },
     { timestamps: true }
 );
 
 postSchema.index({ createdAt: -1, _id: -1 });
 postSchema.index({ user: 1, createdAt: -1, _id: -1 });
+postSchema.index({ hidden: 1, createdAt: -1, _id: -1 });
 
 const postModel = mongoose.model("posts", postSchema);
 

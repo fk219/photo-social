@@ -83,6 +83,15 @@ That combination means the social surface stays consistent: the same post object
 - Account settings with password change, JSON export, blocked-account management and account deletion.
 - The shared demo account is protected from password changes and deletion.
 
+**Moderation**
+
+- Report a post, comment or account from the product.
+- A token-gated operator queue lists open reports with a target preview, open counts by type, and resolution state.
+- `hide` removes a post from feed, search, tag samples and direct reads; hiding a comment removes it from the thread and recomputes the post's visible comment count.
+- `restore` reverses a hide; `dismiss` closes the report without changing content.
+- Hide/restore invalidates the guest feed cache, so a hidden post cannot linger in a stale Explore page.
+- The queue records the operator, note and resolution timestamp on every decision.
+
 **Hardening**
 
 - `helmet` headers, compression and a 1 MB JSON body limit.
@@ -103,6 +112,7 @@ That combination means the social surface stays consistent: the same post object
 | Auth | `jsonwebtoken`, `bcryptjs` | Cookie sessions, hashed passwords, token versioning, logout blacklist |
 | Media | `multer`, `@imagekit/nodejs` | In-memory uploads, image validation, ImageKit storage and feed thumbnails |
 | Read path | Cursor pagination, batched queries, SWR cache | Stable pages and fewer database round trips per feed read |
+| Moderation | Token-gated report queue | Hide/restore posts and comments, audit notes, cache invalidation |
 | Hardening | `helmet`, `express-rate-limit`, CORS allowlist | Security headers, per-IP limits, origin checks |
 | Hosting | Vercel, Render, MongoDB Atlas | Static web app, API service and managed database |
 | Analytics | `@vercel/analytics` | Page analytics on the web app |
@@ -112,6 +122,8 @@ That combination means the social surface stays consistent: the same post object
 The browser loads the React SPA from Vercel. In production, `frontend/vercel.json` rewrites `/api/*` to the Render API and sends every other path to `index.html`, so client routes work on refresh. The API applies CORS, cookie parsing, authentication, rate limits and validation before a controller touches MongoDB.
 
 Feed reads use `fetchPostsPage`, which batches posts, authors, viewer likes, viewer saves, viewer follows and recent comments into a small number of queries. Public guest Explore pages can be served from an in-memory cache for 60 seconds fresh and up to 10 minutes stale while a refresh runs. Writes update denormalized counters and create notification records; media uploads go to ImageKit while MongoDB keeps the returned URL.
+
+Moderation is a separate operator surface. A report stores a target and reason; a token-gated queue resolves it with `hide`, `restore`, or `dismiss`. Hidden posts and comments are filtered at query time, and the guest feed cache is cleared on a hide or restore so stale content cannot be served. The full decision is in [`docs/adr/002-moderation-queue.md`](docs/adr/002-moderation-queue.md).
 
 ```
 Browser (React 19)
@@ -184,6 +196,8 @@ On PowerShell, replace `cp` with `Copy-Item`.
 | `MONGO_URI` | Yes | MongoDB connection string |
 | `JWT_SECRET` | Yes | Signs auth cookies |
 | `IMAGEKIT_PRIVATE_KEY` | Yes | Server-side ImageKit uploads |
+| `MODERATION_TOKEN` | Production | Operator token for the moderation queue; a demo token is used outside production |
+| `IMAGEKIT_MOCK` | Test only | `1` returns deterministic media URLs outside production |
 | `CORS_ORIGINS` | No | Comma-separated allowed origins; defaults to localhost and the production app |
 | `VITE_API_URL` | No | Frontend API origin for local development; production uses the `/api` rewrite |
 
@@ -275,20 +289,53 @@ The sign-in page can fill the shared demo account: `demo_photo` / `DemoPhotoSoci
 | `POST` | `/api/stories/:id/seen` | Mark a story seen |
 | `DELETE` | `/api/stories/:id` | Delete an own story |
 
+### Moderation
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/moderation/reports?status=open&targetType=post` | Report queue with target preview |
+| `GET` | `/api/moderation/stats` | Status counts and open reports by type |
+| `PATCH` | `/api/moderation/reports/:reportId` | `hide`, `restore`, or `dismiss` with a note |
+
+All moderation routes require `x-moderation-token`. In production the token must be configured; otherwise the routes return `503` rather than falling back to a public default.
+
 Paginated responses include `nextCursor`; pass it back as `cursor`. A `null` cursor means the end of the view.
+
+## Measured evidence
+
+### Feed benchmark
+
+`backend/scripts/benchmark-feed.js`, 10,000 posts / 10,000 likes / 5,000 comments / 3,000 follows / 200 users, 20 pages of 20 posts:
+
+| View | p50 | p95 | Throughput |
+|---|---:|---:|---:|
+| Public Explore | **40.92 ms** | **75.26 ms** | **559 posts/s** |
+| Following | **51.83 ms** | **111.89 ms** | **326 posts/s** |
+
+The benchmark bypasses the guest SWR cache, so it measures the uncached batched read path. Setup and caveats are in [`docs/performance.md`](docs/performance.md).
+
+### Correctness
+
+- Cursor pages do not repeat posts.
+- A reported post disappears from feed, search and direct reads after `hide`, and returns after `restore`.
+- A hidden comment leaves the thread and the post's visible comment count drops.
+- Blocking an author removes their posts from the viewer's feed and search.
+- The browser test publishes a real post through the ImageKit test hook, likes it, saves it and finds it in search.
 
 ## Tests
 
 ```bash
 cd backend
-npm test                     # 7 API tests against an in-memory MongoDB
+npm test                     # 11 API tests against an in-memory MongoDB
+npm run bench                # feed benchmark
 
 cd ../frontend
 npm run build                # production build
 npm run lint                 # ESLint
+npm run test:e2e             # Playwright: login, publish, like, save, search
 ```
 
-The API suite covers health, the guest Explore feed, auth guards, registration validation and duplicate handling, login, public profiles, post-write authorization and public search. The web build and lint pass.
+The API suite covers health, guest Explore, auth guards, registration, login, profiles, post authorization, public search, cursor pagination, moderation hide/restore, comment hiding, and block filtering. Playwright starts the API with an in-memory MongoDB and `IMAGEKIT_MOCK=1`; it does not touch Atlas or ImageKit.
 
 ## Deployment
 
@@ -296,7 +343,7 @@ The API suite covers health, the guest Explore feed, auth guards, registration v
 - The API is on Render's free plan. The first request after idle can take around 50 seconds.
 - MongoDB Atlas provides the database through `MONGO_URI`; ImageKit provides media storage and thumbnails.
 - Auth cookies are `Secure` in production. Local development should use the deployed API or serve the local API over HTTPS if cookie auth is needed.
-- GitHub Actions runs the API suite, a syntax check, and the web install, lint and build on pushes to `main` and pull requests.
+- GitHub Actions runs the API suite, a feed benchmark smoke, Playwright, the web lint/build, and a Docker image build on pushes to `main` and pull requests.
 
 ## Limits and notes
 
@@ -306,6 +353,10 @@ The API suite covers health, the guest Explore feed, auth guards, registration v
 - Guest Explore pages can be up to 60 seconds old, with a stale copy served for up to 10 minutes while a refresh runs.
 - Rate limits use express-rate-limit's in-memory store. They reset when the API restarts and are not shared across instances.
 - Deleting a post or account removes database records, but ImageKit originals remain at their URLs.
+- Moderation is operator-driven. User reports can be resolved or dismissed but are not auto-suspended; there is no appeal workflow or per-moderator identity beyond `operator`.
+- The moderation token is a shared operator secret, not a full RBAC system.
+- The feed is read-time fan-out, not a timeline store. The benchmark documents the measured read cost and the scale it covers.
+- The ImageKit mock is refused in production; uploads still need a live ImageKit key.
 - The API runs on a free Render instance, so cold starts can be slow.
 
 ## License

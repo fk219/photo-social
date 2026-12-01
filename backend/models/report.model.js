@@ -28,11 +28,32 @@ const reportSchema = new mongoose.Schema(
             trim: true,
             maxlength: [500, "Report reasons are limited to 500 characters"],
         },
+        status: {
+            type: String,
+            enum: ["open", "resolved", "dismissed"],
+            default: "open",
+            index: true,
+        },
+        resolutionNote: {
+            type: String,
+            default: "",
+            maxlength: 500,
+        },
+        resolvedBy: {
+            type: String,
+            default: "",
+        },
+        resolvedAt: {
+            type: Date,
+            default: null,
+        },
     },
     { timestamps: true }
 );
 
 reportSchema.index({ createdAt: -1 });
+reportSchema.index({ status: 1, createdAt: -1 });
+reportSchema.index({ targetType: 1, targetId: 1 });
 
 const reportModel = mongoose.model("reports", reportSchema);
 

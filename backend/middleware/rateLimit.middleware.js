@@ -6,6 +6,7 @@ const createLimiter = ({ max, message }) =>
         limit: max,
         standardHeaders: "draft-7",
         legacyHeaders: false,
+        skip: () => process.env.NODE_ENV === "test",
         message: { message },
     });
 

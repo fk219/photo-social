@@ -108,7 +108,7 @@ const getCommentRepliesController = async (req, res) => {
         return res.status(400).json({ message: error });
     }
 
-    const query = { post: postId, parent: commentId };
+    const query = { post: postId, parent: commentId, hidden: { $ne: true } };
 
     if (cursorId) {
         query._id = { $gt: cursorId };
@@ -189,7 +189,7 @@ const createCommentController = async (req, res) => {
         }
 
         parent = await commentModel
-            .findOne({ _id: body.parentId, post: postId })
+            .findOne({ _id: body.parentId, post: postId, hidden: { $ne: true } })
             .select("_id parent user")
             .lean();
 
@@ -214,7 +214,7 @@ const createCommentController = async (req, res) => {
     });
 
     const [commentsCount, author] = await Promise.all([
-        commentModel.countDocuments({ post: postId }),
+        commentModel.countDocuments({ post: postId, hidden: { $ne: true } }),
         userModel
             .findById(req.user.id)
             .select("username profile_image")
@@ -258,7 +258,7 @@ const getCommentsController = async (req, res) => {
         return res.status(400).json({ message: "Invalid post id." });
     }
 
-    const postExists = await postModel.exists({ _id: postId });
+    const postExists = await postModel.exists({ _id: postId, hidden: { $ne: true } });
 
     if (!postExists) {
         return res.status(404).json({ message: "Post Not Found" });
@@ -271,7 +271,7 @@ const getCommentsController = async (req, res) => {
         return res.status(400).json({ message: error });
     }
 
-    const query = { post: postId, parent: null };
+    const query = { post: postId, parent: null, hidden: { $ne: true } };
 
     if (cursorId) {
         query._id = { $lt: cursorId };
@@ -283,7 +283,7 @@ const getCommentsController = async (req, res) => {
             .sort({ _id: -1 })
             .limit(limit + 1)
             .lean(),
-        commentModel.countDocuments({ post: postId }),
+        commentModel.countDocuments({ post: postId, hidden: { $ne: true } }),
     ]);
 
     const hasMore = rows.length > limit;
@@ -296,7 +296,7 @@ const getCommentsController = async (req, res) => {
                   {
                       $match: {
                           post: new mongoose.Types.ObjectId(postId),
-                          parent: { $in: pageIds },
+                          parent: { $in: pageIds }, hidden: { $ne: true },
                       },
                   },
                   { $sort: { parent: 1, _id: 1 } },

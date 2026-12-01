@@ -55,4 +55,15 @@ const warmFeedCache = async () => {
     return value;
 };
 
-module.exports = { FRESH_MS, STALE_MS, getOrLoadPublicFeed, warmFeedCache };
+const clearFeedCache = () => {
+    store.clear();
+    refreshing.clear();
+};
+
+module.exports = {
+    FRESH_MS,
+    STALE_MS,
+    getOrLoadPublicFeed,
+    warmFeedCache,
+    clearFeedCache,
+};

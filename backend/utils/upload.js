@@ -64,6 +64,17 @@ const uploadImageBuffer = async (
         .toString(36)
         .slice(2, 8)}${extension}`;
 
+    if (
+        process.env.IMAGEKIT_MOCK === "1" &&
+        process.env.NODE_ENV !== "production"
+    ) {
+        return {
+            url: `https://ik.mock.local/${folder || "images"}/${uploadName}`,
+            fileId: `mock-${uploadName}`,
+            name: uploadName,
+        };
+    }
+
     return imagekitInstance.files.upload({
         file: await toFile(Buffer.from(buffer), uploadName),
         fileName: uploadName,
