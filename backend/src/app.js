@@ -21,16 +21,21 @@ const app = express();
 // real client address without trusting an arbitrary proxy chain.
 app.set("trust proxy", 1);
 
-const allowedOrigins = (
-    process.env.CORS_ORIGINS ||
-    [
-        "http://localhost:5173",
-        "https://photosocial.furqankhan.dev",
-    ].join(",")
-)
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+const builtInOrigins = [
+    "http://localhost:5173",
+    "https://photosocial.furqankhan.dev",
+    "https://www.photosocial.furqankhan.dev",
+];
+
+const allowedOrigins = [
+    ...new Set([
+        ...builtInOrigins,
+        ...(process.env.CORS_ORIGINS || "")
+            .split(",")
+            .map((origin) => origin.trim())
+            .filter(Boolean),
+    ]),
+];
 
 app.use(helmet());
 app.use(compression());
