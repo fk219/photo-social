@@ -198,7 +198,7 @@ On PowerShell, replace `cp` with `Copy-Item`.
 | `IMAGEKIT_PRIVATE_KEY` | Yes | Server-side ImageKit uploads |
 | `MODERATION_TOKEN` | Production | Operator token for the moderation queue; a demo token is used outside production |
 | `IMAGEKIT_MOCK` | Test only | `1` returns deterministic media URLs outside production |
-| `CORS_ORIGINS` | No | Comma-separated allowed origins; defaults to localhost and the production app |
+| `CORS_ORIGINS` | No | Extra comma-separated origins; localhost and the canonical production app are always allowed |
 | `VITE_API_URL` | No | Frontend API origin for local development; production uses the `/api` rewrite |
 
 ### Demo access

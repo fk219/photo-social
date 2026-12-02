@@ -26,7 +26,7 @@ The Vite dev server proxies `/api` to the deployed Render API unless `VITE_API_U
 | `IMAGEKIT_PRIVATE_KEY` | Yes | Server-side ImageKit uploads. |
 | `PORT` | No | API port; default `3006`. |
 | `NODE_ENV` | No | `production` marks cookies Secure and refuses the ImageKit mock. |
-| `CORS_ORIGINS` | No | Comma-separated allowed origins. |
+| `CORS_ORIGINS` | No | Extra comma-separated origins. Localhost and the canonical production app are always allowed. |
 | `MODERATION_TOKEN` | Production | Operator token for the moderation queue. In development the demo token `demo-moderator-key` is used. |
 | `IMAGEKIT_MOCK` | Test only | `1` returns deterministic mock media URLs outside production. |
 | `VITE_API_URL` | Web | Optional API origin for local development. |
