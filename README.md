@@ -12,7 +12,7 @@ PhotoSocial is a photo-sharing app built around the whole social loop, not a sin
 
 ![PhotoSocial Following feed](docs/preview.png)
 
-![PhotoSocial direct messages](docs/messages.png)
+![PhotoSocial Explore grid](docs/explore.png)
 
 ## What it is
 
@@ -157,7 +157,7 @@ frontend/
     auth/ posts/ messages/ notifications/ search/ saved/ stories/
     users/ settings/ social/ legal/ shared/
 docs/
-  preview.png messages.png profile.png
+  preview.png explore.png profile.png
 frontend/vercel.json             SPA fallback and /api proxy
 .github/workflows/ci.yml         API tests, syntax check, web lint and build
 ```
