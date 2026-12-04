@@ -35,6 +35,9 @@ const publicUser = (user) => ({
     bio: user.bio ?? "",
     profileImage: user.profile_image,
     profile_image: user.profile_image,
+    role: user.role ?? "user",
+    suspended: Boolean(user.suspended),
+    appealStatus: user.appealStatus ?? "none",
     createdAt: user.createdAt,
 });
 
@@ -196,6 +199,15 @@ const loginController = async (req, res) => {
     if (!doesPasswordMatch) {
         return res.status(401).json({
             message: "Invalid username or password.",
+        });
+    }
+
+    if (user.suspended) {
+        return res.status(403).json({
+            code: "ACCOUNT_SUSPENDED",
+            message: "This account is suspended. Submit an appeal from the sign-in page.",
+            reason: user.suspendedReason || "",
+            appealStatus: user.appealStatus || "none",
         });
     }
 
@@ -667,6 +679,54 @@ const deleteAccountController = async (req, res) => {
     });
 };
 
+const submitAppealController = async (req, res) => {
+    const { email, password, reason } = req.body ?? {};
+
+    if (typeof email !== "string" || typeof password !== "string") {
+        return res.status(400).json({ message: "Email and password are required." });
+    }
+
+    const appealReason = typeof reason === "string" ? reason.trim() : "";
+    if (appealReason.length < 20 || appealReason.length > 1000) {
+        return res.status(400).json({
+            message: "Explain the appeal in 20 to 1,000 characters.",
+        });
+    }
+
+    const user = await userModel.findOne({ email: email.trim().toLowerCase() }).select("+password");
+    if (!user) {
+        return res.status(401).json({ message: "Invalid email or password." });
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.password);
+    if (!passwordMatches) {
+        return res.status(401).json({ message: "Invalid email or password." });
+    }
+
+    if (!user.suspended) {
+        return res.status(400).json({ message: "This account is not suspended." });
+    }
+
+    if (user.appealStatus === "pending") {
+        return res.status(409).json({
+            message: "An appeal is already waiting for review.",
+            appealStatus: "pending",
+        });
+    }
+
+    user.appealStatus = "pending";
+    user.appealReason = appealReason;
+    user.appealSubmittedAt = new Date();
+    user.appealResolvedAt = null;
+    user.appealResolutionNote = "";
+    await user.save();
+
+    return res.status(202).json({
+        message: "Appeal received. A moderator will review it.",
+        appealStatus: "pending",
+    });
+};
+
 module.exports = {
     registerController,
     loginController,
@@ -675,4 +735,5 @@ module.exports = {
     changePasswordController,
     exportAccountController,
     deleteAccountController,
+    submitAppealController,
 };

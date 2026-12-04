@@ -747,7 +747,7 @@ const reportUserController = async (req, res) => {
 
     const target = await userModel
         .findOne({ username })
-        .select("_id")
+        .select("_id role")
         .lean();
 
     if (!target) {
@@ -821,6 +821,36 @@ const reportUserController = async (req, res) => {
         targetId,
         reason,
     });
+
+    const autoSuspendThreshold = Number(process.env.AUTO_SUSPEND_REPORT_THRESHOLD || 5);
+    if (
+        targetType === "user" &&
+        target.role !== "admin" &&
+        Number.isFinite(autoSuspendThreshold) &&
+        autoSuspendThreshold > 0
+    ) {
+        const openReports = await reportModel.countDocuments({
+            targetType: "user",
+            targetId,
+            status: { $in: ["open", null] },
+        });
+
+        if (openReports >= autoSuspendThreshold) {
+            await userModel.updateOne(
+                { _id: target._id, suspended: { $ne: true } },
+                {
+                    $set: {
+                        suspended: true,
+                        suspendedReason: `Automated review: ${openReports} open reports.`,
+                        suspendedAt: new Date(),
+                        suspensionSource: "automated",
+                        appealStatus: "none",
+                    },
+                    $inc: { tokenVersion: 1 },
+                }
+            );
+        }
+    }
 
     return res.status(201).json({
         message: "Report submitted. Our team will review it.",

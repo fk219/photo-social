@@ -39,7 +39,7 @@ const identifyUser = async (req, res, next) => {
 
         const user = await userModel
             .findById(decoded.id)
-            .select("tokenVersion")
+            .select("tokenVersion role suspended suspendedReason appealStatus")
             .lean();
 
         if (
@@ -50,15 +50,28 @@ const identifyUser = async (req, res, next) => {
                 message: "Unauthorised Access: Session ended",
             });
         }
+
+        if (user.suspended) {
+            return res.status(403).json({
+                code: "ACCOUNT_SUSPENDED",
+                message: "This account is suspended. Submit an appeal from the sign-in page.",
+                reason: user.suspendedReason || "",
+                appealStatus: user.appealStatus || "none",
+            });
+        }
+
+        req.user = {
+            ...decoded,
+            role: user.role || "user",
+            suspended: false,
+        };
+        return next();
     } catch (error) {
         console.error("Session check failed:", error.message);
         return res.status(503).json({
             message: "Session check unavailable. Try again.",
         });
     }
-
-    req.user = decoded;
-    return next();
 };
 
 /**

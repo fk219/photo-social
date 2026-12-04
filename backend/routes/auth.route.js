@@ -12,6 +12,7 @@ const {
   changePasswordController,
   exportAccountController,
   deleteAccountController,
+  submitAppealController,
 } = require("../controllers/auth.controller");
 
 const authRouter = express.Router();
@@ -20,6 +21,7 @@ authRouter.use(authLimiter);
 
 authRouter.post("/register", registerController);
 authRouter.post("/login", loginController);
+authRouter.post("/appeal", submitAppealController);
 authRouter.get("/get-me", identifyUser, getMeController);
 authRouter.post("/logout", logoutController);
 authRouter.patch(

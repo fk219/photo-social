@@ -38,6 +38,55 @@ const userSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
+        role: {
+            type: String,
+            enum: ["user", "moderator", "admin"],
+            default: "user",
+            index: true,
+        },
+        suspended: {
+            type: Boolean,
+            default: false,
+            index: true,
+        },
+        suspendedReason: {
+            type: String,
+            default: "",
+            maxlength: 500,
+        },
+        suspendedAt: {
+            type: Date,
+            default: null,
+        },
+        suspensionSource: {
+            type: String,
+            enum: ["manual", "automated", ""],
+            default: "",
+        },
+        appealStatus: {
+            type: String,
+            enum: ["none", "pending", "accepted", "rejected"],
+            default: "none",
+            index: true,
+        },
+        appealReason: {
+            type: String,
+            default: "",
+            maxlength: 1000,
+        },
+        appealSubmittedAt: {
+            type: Date,
+            default: null,
+        },
+        appealResolvedAt: {
+            type: Date,
+            default: null,
+        },
+        appealResolutionNote: {
+            type: String,
+            default: "",
+            maxlength: 500,
+        },
     },
     { timestamps: true }
 );

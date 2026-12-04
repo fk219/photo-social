@@ -88,9 +88,12 @@ That combination means the social surface stays consistent: the same post object
 **Moderation**
 
 - Report a post, comment or account from the product.
-- A token-gated operator queue lists open reports with a target preview, open counts by type, and resolution state.
+- A token-gated or moderator-role operator queue lists open reports with a target preview, open counts by type, and resolution state. A signed-in `moderator` or `admin` user can use the queue; the operator token remains the demo path.
 - `hide` removes a post from feed, search, tag samples and direct reads; hiding a comment removes it from the thread and recomputes the post's visible comment count.
 - `restore` reverses a hide; `dismiss` closes the report without changing content.
+- `suspend` and `reinstate` act on user reports; suspension revokes existing sessions by incrementing `tokenVersion`.
+- A user can submit one appeal from the sign-in page with their email, password and a 20–1,000 character explanation.
+- `AUTO_SUSPEND_REPORT_THRESHOLD` (default 5) automatically suspends a non-admin account when that many open reports target it.
 - Hide/restore invalidates the guest feed cache, so a hidden post cannot linger in a stale Explore page.
 - The queue records the operator, note and resolution timestamp on every decision.
 
@@ -199,6 +202,7 @@ On PowerShell, replace `cp` with `Copy-Item`.
 | `JWT_SECRET` | Yes | Signs auth cookies |
 | `IMAGEKIT_PRIVATE_KEY` | Yes | Server-side ImageKit uploads |
 | `MODERATION_TOKEN` | Production | Operator token for the moderation queue; a demo token is used outside production |
+| `AUTO_SUSPEND_REPORT_THRESHOLD` | No | Open user reports that trigger automated suspension. Default 5; 0 disables it. |
 | `IMAGEKIT_MOCK` | Test only | `1` returns deterministic media URLs outside production |
 | `CORS_ORIGINS` | No | Extra comma-separated origins; localhost and the canonical production app are always allowed |
 | `VITE_API_URL` | No | Frontend API origin for local development; production uses the `/api` rewrite |
@@ -328,7 +332,7 @@ The benchmark bypasses the guest SWR cache, so it measures the uncached batched 
 
 ```bash
 cd backend
-npm test                     # 11 API tests against an in-memory MongoDB
+npm test                     # 41 API tests against an in-memory MongoDB
 npm run bench                # feed benchmark
 
 cd ../frontend

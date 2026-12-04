@@ -51,7 +51,7 @@ const loadTargets = async (reports) => {
         byType.user.length
             ? userModel
                   .find({ _id: { $in: byType.user } })
-                  .select("username name profile_image")
+                  .select("username name profile_image role suspended suspendedReason appealStatus")
                   .lean()
             : [],
     ]);
@@ -129,25 +129,51 @@ const resolveReportController = async (req, res) => {
         return res.status(400).json({ message: "Invalid report id." });
     }
 
-    if (!["hide", "restore", "dismiss"].includes(action)) {
+    if (!["hide", "restore", "dismiss", "suspend", "reinstate"].includes(action)) {
         return res.status(400).json({
-            message: "Action must be hide, restore, or dismiss.",
+            message: "Action must be hide, restore, dismiss, suspend, or reinstate.",
         });
     }
 
-    if (action === "hide" && note.length < 3) {
+    if ((action === "hide" || action === "suspend") && note.length < 3) {
         return res.status(400).json({
-            message: "A short moderation note is required when hiding content.",
+            message: "A short moderation note is required when hiding or suspending.",
         });
     }
 
     const report = await reportModel.findById(reportId);
     if (!report) return res.status(404).json({ message: "Report not found." });
 
-    if (action === "hide") {
+    if (action === "suspend" || action === "reinstate") {
+        if (report.targetType !== "user" || !mongoose.isValidObjectId(report.targetId)) {
+            return res.status(400).json({ message: "This action only applies to a user report." });
+        }
+
+        const target = await userModel.findById(report.targetId);
+        if (!target) return res.status(404).json({ message: "Report target no longer exists." });
+
+        if (action === "suspend") {
+            target.suspended = true;
+            target.suspendedReason = note;
+            target.suspendedAt = new Date();
+            target.suspensionSource = "manual";
+            target.appealStatus = "none";
+            target.tokenVersion = (target.tokenVersion ?? 0) + 1;
+        } else {
+            target.suspended = false;
+            target.suspendedReason = "";
+            target.suspendedAt = null;
+            target.suspensionSource = "";
+            target.appealStatus = "accepted";
+            target.appealResolvedAt = new Date();
+            target.appealResolutionNote = note;
+        }
+        await target.save();
+        report.status = "resolved";
+    } else if (action === "hide") {
         if (report.targetType === "user") {
             return res.status(400).json({
-                message: "User suspension is not automated. Resolve or dismiss the report.",
+                message: "Use suspend for a user report.",
             });
         }
 
@@ -221,7 +247,11 @@ const resolveReportController = async (req, res) => {
                 ? "Target hidden and report resolved."
                 : action === "restore"
                   ? "Target restored and report resolved."
-                  : "Report dismissed.",
+                  : action === "suspend"
+                    ? "Account suspended and report resolved."
+                    : action === "reinstate"
+                      ? "Account reinstated and report resolved."
+                      : "Report dismissed.",
         report: shapeReport(
             report.toObject(),
             targets[report.targetType]?.get(report.targetId) || null
@@ -229,8 +259,127 @@ const resolveReportController = async (req, res) => {
     });
 };
 
+const shapeModerationUser = (user) => ({
+    username: user.username,
+    name: user.name || "",
+    role: user.role || "user",
+    profileImage: user.profile_image,
+    suspended: Boolean(user.suspended),
+    suspendedReason: user.suspendedReason || "",
+    suspendedAt: user.suspendedAt || null,
+    suspensionSource: user.suspensionSource || "",
+    appealStatus: user.appealStatus || "none",
+    appealReason: user.appealReason || "",
+    appealSubmittedAt: user.appealSubmittedAt || null,
+    appealResolvedAt: user.appealResolvedAt || null,
+    appealResolutionNote: user.appealResolutionNote || "",
+});
+
+const suspendUserController = async (req, res) => {
+    const username = typeof req.params.username === "string" ? req.params.username.trim() : "";
+    const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
+    if (!username) return res.status(400).json({ message: "Username is required." });
+    if (reason.length < 3 || reason.length > 500) {
+        return res.status(400).json({ message: "A suspension reason of 3 to 500 characters is required." });
+    }
+
+    const user = await userModel.findOne({ username });
+    if (!user) return res.status(404).json({ message: "User not found." });
+    if (user.role === "admin") {
+        return res.status(403).json({ message: "An admin account cannot be suspended from this surface." });
+    }
+    if (user.suspended) {
+        return res.status(409).json({ message: "This account is already suspended.", user: shapeModerationUser(user) });
+    }
+
+    user.suspended = true;
+    user.suspendedReason = reason;
+    user.suspendedAt = new Date();
+    user.suspensionSource = "manual";
+    user.appealStatus = "none";
+    user.appealReason = "";
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+    await user.save();
+
+    return res.json({ message: "Account suspended.", user: shapeModerationUser(user) });
+};
+
+const reinstateUserController = async (req, res) => {
+    const username = typeof req.params.username === "string" ? req.params.username.trim() : "";
+    if (!username) return res.status(400).json({ message: "Username is required." });
+
+    const note = typeof req.body?.note === "string" ? req.body.note.trim().slice(0, 500) : "";
+    const user = await userModel.findOne({ username });
+    if (!user) return res.status(404).json({ message: "User not found." });
+    if (!user.suspended) return res.status(409).json({ message: "This account is not suspended." });
+
+    user.suspended = false;
+    user.suspendedReason = "";
+    user.suspendedAt = null;
+    user.suspensionSource = "";
+    user.appealStatus = "accepted";
+    user.appealResolvedAt = new Date();
+    user.appealResolutionNote = note;
+    await user.save();
+
+    return res.json({ message: "Account reinstated.", user: shapeModerationUser(user) });
+};
+
+const listAppealsController = async (req, res) => {
+    const limit = parseLimit(req.query.limit, 20, 50);
+    const users = await userModel
+        .find({ suspended: true, appealStatus: "pending" })
+        .sort({ appealSubmittedAt: 1, _id: 1 })
+        .limit(limit)
+        .lean();
+
+    return res.json({ appeals: users.map(shapeModerationUser) });
+};
+
+const resolveAppealController = async (req, res) => {
+    const username = typeof req.params.username === "string" ? req.params.username.trim() : "";
+    const action = req.body?.action;
+    const note = typeof req.body?.note === "string" ? req.body.note.trim().slice(0, 500) : "";
+
+    if (!username) return res.status(400).json({ message: "Username is required." });
+    if (!["accept", "reject"].includes(action)) {
+        return res.status(400).json({ message: "Appeal action must be accept or reject." });
+    }
+    if (action === "reject" && note.length < 3) {
+        return res.status(400).json({ message: "Add a short note when rejecting an appeal." });
+    }
+
+    const user = await userModel.findOne({ username });
+    if (!user) return res.status(404).json({ message: "User not found." });
+    if (user.appealStatus !== "pending") {
+        return res.status(409).json({ message: "There is no pending appeal for this account." });
+    }
+
+    if (action === "accept") {
+        user.suspended = false;
+        user.suspendedReason = "";
+        user.suspendedAt = null;
+        user.suspensionSource = "";
+        user.appealStatus = "accepted";
+    } else {
+        user.appealStatus = "rejected";
+    }
+    user.appealResolvedAt = new Date();
+    user.appealResolutionNote = note;
+    await user.save();
+
+    return res.json({
+        message: action === "accept" ? "Appeal accepted; account reinstated." : "Appeal rejected.",
+        user: shapeModerationUser(user),
+    });
+};
+
 module.exports = {
     listReportsController,
     getReportStatsController,
     resolveReportController,
+    suspendUserController,
+    reinstateUserController,
+    listAppealsController,
+    resolveAppealController,
 };

@@ -64,6 +64,28 @@ app.get("/", (req, res) => {
     res.send("All API's are working!");
 });
 
+app.get("/health/ready", async (_req, res) => {
+    const startedAt = Date.now();
+    try {
+        if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+            return res.status(503).json({ ok: false, database: "not-connected" });
+        }
+        await mongoose.connection.db.admin().ping();
+        return res.status(200).json({
+            ok: true,
+            database: "up",
+            latencyMs: Date.now() - startedAt,
+            uptimeSeconds: Math.round(process.uptime()),
+        });
+    } catch (error) {
+        return res.status(503).json({
+            ok: false,
+            database: "unreachable",
+            error: error.message,
+        });
+    }
+});
+
 app.get("/health", (req, res) => {
     res.status(200).json({
         ok: true,
