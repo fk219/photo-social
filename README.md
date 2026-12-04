@@ -8,6 +8,8 @@
 
 PhotoSocial is a photo-sharing app built around the whole social loop, not a single feed screen: photos, 24-hour stories, threaded comments, direct messages, notifications, search, saved posts and public profiles. It is for anyone who wants to see how those pieces behave together in one product. Part of [Furqan Khan's portfolio](https://furqankhan.dev).
 
+The visual direction is a public contact sheet: warm newsprint, black ink, safelight red, Instrument Serif, and numbered contact prints. It is a deliberate departure from the familiar blue-and-white social template.
+
 **Live:** https://photosocial.furqankhan.dev · **Source:** https://github.com/fk219/photo-social · **Case study:** https://furqankhan.dev
 
 ![PhotoSocial Following feed](docs/preview.png)
