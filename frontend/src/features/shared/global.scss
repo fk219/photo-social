@@ -3,44 +3,44 @@
 
 :root,
 html[data-theme="light"] {
-  --photosocial-bg: #fafafa;
-  --photosocial-surface: #ffffff;
-  --photosocial-surface-soft: #f5f5f5;
-  --photosocial-surface-hover: #efefef;
-  --photosocial-line: #dbdbdb;
-  --photosocial-line-soft: #efefef;
-  --photosocial-ink: #262626;
-  --photosocial-ink-soft: #363636;
-  --photosocial-ink-strong: #000000;
-  --photosocial-muted: #737373;
-  --photosocial-muted-dark: #555555;
-  --photosocial-blue: #0095f6;
-  --photosocial-blue-hover: #0086dd;
-  --photosocial-blue-ink: #00376b;
-  --photosocial-red: #ed4956;
-  --photosocial-red-ink: #c72b3a;
-  --photosocial-red-wash: #fff4f5;
+  --photosocial-bg: #efe9dc;
+  --photosocial-surface: #f7f2e7;
+  --photosocial-surface-soft: #e6dfd0;
+  --photosocial-surface-hover: #ded5c3;
+  --photosocial-line: rgba(23, 21, 18, 0.22);
+  --photosocial-line-soft: rgba(23, 21, 18, 0.1);
+  --photosocial-ink: #171512;
+  --photosocial-ink-soft: #2a2722;
+  --photosocial-ink-strong: #0a0908;
+  --photosocial-muted: #6d655a;
+  --photosocial-muted-dark: #514b42;
+  --photosocial-blue: #c8442f;
+  --photosocial-blue-hover: #a83220;
+  --photosocial-blue-ink: #8f2a1b;
+  --photosocial-red: #b3261e;
+  --photosocial-red-ink: #8f1d16;
+  --photosocial-red-wash: #f6e3dd;
   color-scheme: light;
 }
 
 html[data-theme="dark"] {
-  --photosocial-bg: #000000;
-  --photosocial-surface: #121212;
-  --photosocial-surface-soft: #1a1a1a;
-  --photosocial-surface-hover: #262626;
-  --photosocial-line: #262626;
-  --photosocial-line-soft: #1f1f1f;
-  --photosocial-ink: #f5f5f5;
-  --photosocial-ink-soft: #e0e0e0;
-  --photosocial-ink-strong: #ffffff;
-  --photosocial-muted: #a8a8a8;
-  --photosocial-muted-dark: #c7c7c7;
-  --photosocial-blue: #0095f6;
-  --photosocial-blue-hover: #1877f2;
-  --photosocial-blue-ink: #b3dbff;
-  --photosocial-red: #ff5c6c;
-  --photosocial-red-ink: #ff8a95;
-  --photosocial-red-wash: #2a1114;
+  --photosocial-bg: #0d0b0a;
+  --photosocial-surface: #171310;
+  --photosocial-surface-soft: #211a16;
+  --photosocial-surface-hover: #2c231d;
+  --photosocial-line: rgba(244, 238, 226, 0.2);
+  --photosocial-line-soft: rgba(244, 238, 226, 0.1);
+  --photosocial-ink: #f4eee2;
+  --photosocial-ink-soft: #ded4c3;
+  --photosocial-ink-strong: #fffaf0;
+  --photosocial-muted: #a89a88;
+  --photosocial-muted-dark: #c9bca9;
+  --photosocial-blue: #e4644d;
+  --photosocial-blue-hover: #f07a61;
+  --photosocial-blue-ink: #ffae9c;
+  --photosocial-red: #f07a61;
+  --photosocial-red-ink: #ffb4a7;
+  --photosocial-red-wash: #2b1512;
   color-scheme: dark;
 }
 
@@ -70,6 +70,31 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+html[data-theme="dark"] body::before {
+  opacity: 0.08;
+  mix-blend-mode: screen;
+}
+
+h1,
+h2,
+h3 {
+  font-family: $font-brand;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 #root {
@@ -127,7 +152,7 @@ code {
 }
 
 ::selection {
-  background-color: #cfe8ff;
+  background-color: rgba(200, 68, 47, 0.22);
   color: $ink-strong;
 }
 
@@ -298,9 +323,9 @@ code {
 
 .form-notice {
   padding: 10px 12px;
-  border: 1px solid rgba(0, 149, 246, 0.3);
+  border: 1px solid rgba(200, 68, 47, 0.3);
   border-radius: $radius-control;
-  background-color: #f0f8ff;
+  background-color: $red-wash;
   color: $blue-ink;
   font-size: 13px;
   line-height: 1.5;
@@ -324,5 +349,11 @@ code {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --theme-toggle-bottom: 78px;
   }
 }

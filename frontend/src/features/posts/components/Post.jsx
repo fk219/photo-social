@@ -339,7 +339,10 @@ const Post = ({
             </span>
           </Link>
 
-          {isOwner && <span className="post-owner-tag">Your post</span>}
+          <div className="post-head-right">
+            <span className="post-frame">Frame {String(index + 1).padStart(3, "0")}</span>
+            {isOwner && <span className="post-owner-tag">Your post</span>}
+          </div>
         </header>
 
         <div

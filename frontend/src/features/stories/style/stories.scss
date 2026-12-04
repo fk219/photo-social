@@ -714,3 +714,71 @@
     animation: none;
   }
 }
+
+/* Film-strip stories */
+.story-rail {
+  position: relative;
+  border-radius: 0;
+  border-top: 2px solid $ink;
+  border-bottom: 1px solid $line;
+  padding-top: 20px;
+}
+
+.story-rail::before {
+  content: 'Contact strip / stories';
+  position: absolute;
+  top: 5px;
+  left: 10px;
+  color: $muted;
+  font-family: $font-mono;
+  font-size: 7px;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.story-ring,
+.story-ring-inner {
+  border-radius: 0;
+}
+
+.story-ring {
+  width: 64px;
+  height: 64px;
+  padding: 3px;
+  background: $blue;
+}
+
+.story-ring.is-seen,
+.story-ring--self {
+  background: $line;
+}
+
+.story-ring-inner {
+  padding: 2px;
+  background: $surface;
+}
+
+.avatar.avatar--story-tile {
+  width: 54px;
+  height: 54px;
+  border-radius: 0;
+  font-family: $font-mono;
+  font-size: 12px;
+}
+
+.story-group-name {
+  width: 68px;
+  font-family: $font-mono;
+  font-size: 8px;
+  letter-spacing: 0.03em;
+}
+
+.story-group-item {
+  flex-basis: 72px;
+}
+
+.story-self-plus {
+  border-radius: 0;
+  font-family: $font-mono;
+}

@@ -209,3 +209,62 @@
     padding: 24px 18px;
   }
 }
+
+/* Darkroom invitation */
+.auth-page {
+  background:
+    radial-gradient(circle at 50% -10%, rgba(200, 68, 47, 0.12), transparent 34rem),
+    $bg;
+}
+
+.auth-brand {
+  font-weight: 400;
+  font-size: 44px;
+}
+
+.auth-card {
+  border: 1px solid $ink;
+  border-top: 4px solid $ink;
+  box-shadow: 8px 8px 0 rgba(23, 21, 18, 0.08);
+}
+
+.auth-card h1 {
+  font-family: $font-brand;
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.auth-lede,
+.auth-switch {
+  font-size: 12px;
+}
+
+.auth-switch {
+  border: 1px solid $ink;
+  border-radius: 0;
+}
+
+.auth-demo-label,
+.auth-demo-head .quiet-button,
+.auth-legal a {
+  font-family: $font-mono;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.auth-demo-creds code {
+  border-radius: 0;
+  font-family: $font-mono;
+}
+
+.auth-legal {
+  font-family: $font-mono;
+}
+
+html[data-theme="dark"] .auth-page {
+  background:
+    radial-gradient(circle at 50% -10%, rgba(228, 100, 77, 0.16), transparent 34rem),
+    $bg;
+}

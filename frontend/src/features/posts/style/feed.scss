@@ -1046,3 +1046,207 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- */
+/* Contact-sheet masthead                                            */
+/* ---------------------------------------------------------------- */
+
+.contact-masthead {
+  position: relative;
+  margin-top: 24px;
+  margin-bottom: 18px;
+  padding: 18px 2px 20px;
+  border-top: 2px solid $ink;
+  border-bottom: 1px solid $line;
+}
+
+.contact-masthead-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: $font-mono;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: $muted;
+}
+
+.contact-masthead h1 {
+  max-width: 12ch;
+  margin-top: 22px;
+  color: $ink-strong;
+  font-family: $font-brand;
+  font-size: clamp(3.4rem, 8.4vw, 6.8rem);
+  font-weight: 400;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+
+  em {
+    display: block;
+    margin-left: 0.36em;
+    color: $blue-ink;
+    font-style: italic;
+  }
+}
+
+.contact-masthead-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-top: 24px;
+}
+
+.contact-masthead-foot p {
+  max-width: 34rem;
+  color: $muted;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.contact-masthead-stamp {
+  flex: none;
+  padding: 7px 9px;
+  border: 1px solid $ink;
+  color: $ink;
+  font-family: $font-mono;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  transform: rotate(-1.4deg);
+}
+
+.following-title {
+  margin: 26px 2px 4px;
+  color: $ink-strong;
+  font-family: $font-brand;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+
+  span {
+    color: $muted;
+    font-family: $font-mono;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+}
+
+.post-head-right {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.post-frame {
+  color: $muted;
+  font-family: $font-mono;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.post-card {
+  box-shadow: 5px 5px 0 rgba(23, 21, 18, 0.09);
+}
+
+html[data-theme="dark"] .post-card {
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+
+.post-head {
+  border-bottom: 1px solid $line-soft;
+}
+
+.post-media > img {
+  filter: saturate(0.94) contrast(1.02);
+}
+
+.post-body {
+  padding-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .contact-masthead h1 {
+    font-size: clamp(3rem, 16vw, 4.8rem);
+  }
+
+  .contact-masthead h1 em {
+    margin-left: 0.12em;
+  }
+
+  .contact-masthead-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .contact-masthead-stamp {
+    display: none;
+  }
+
+  .post-frame {
+    display: none;
+  }
+
+  .guest-note {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.feed-tabs {
+  border: 1px solid $ink;
+  border-radius: 0;
+  background-color: $surface;
+}
+
+.feed-tab {
+  font-family: $font-mono;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.feed-tab.is-active {
+  color: $blue-ink;
+  border-bottom-color: $blue;
+}
+
+.guest-note {
+  border: 1px solid $ink;
+  border-radius: 0;
+  background-color: $surface;
+}
+
+.guest-note-links a {
+  color: $blue-ink;
+  font-family: $font-mono;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.page-shell--feed {
+  max-width: 560px;
+}
+
+.page-shell--explore {
+  max-width: 980px;
+}
+
+@media (max-width: 640px) {
+  .feed-tabs {
+    border-left: 0;
+    border-right: 0;
+  }
+}

@@ -70,6 +70,9 @@ const GridTile = ({ post, index, onSelect }) => {
           {formatCount(comments)}
         </span>
       </span>
+      <span className="post-grid-frame" aria-hidden="true">
+        {String(index + 1).padStart(3, "0")}
+      </span>
     </button>
   );
 };

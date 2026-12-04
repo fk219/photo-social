@@ -1,19 +1,40 @@
 @use "./tokens" as *;
 
+.brand-lockup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  color: $ink-strong;
+
+  &:hover .brand-wordmark {
+    color: $blue-ink;
+  }
+}
+
 .brand-wordmark {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
   color: $ink-strong;
   font-family: $font-brand;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -0.045em;
+  font-size: 31px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
   line-height: 1;
   transition: color 0.2s $ease-out;
+}
 
-  &:hover {
-    color: $ink;
+.brand-sub {
+  display: none;
+  color: $muted;
+  font-family: $font-mono;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+
+  @media (min-width: 1120px) {
+    display: inline-block;
   }
 }
 
@@ -21,10 +42,15 @@
   position: sticky;
   top: 0;
   z-index: 80;
-  background-color: rgba(255, 255, 255, 0.94);
-  border-bottom: 1px solid $line;
+  background-color: rgba(247, 242, 231, 0.94);
+  border-top: 5px solid $ink;
+  border-bottom: 1px solid $ink;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+
+html[data-theme="dark"] .topbar {
+  background-color: rgba(23, 19, 16, 0.94);
 }
 
 .topbar-inner {
@@ -34,7 +60,7 @@
   gap: 18px;
   width: 100%;
   max-width: 1100px;
-  height: 60px;
+  height: 64px;
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -58,35 +84,40 @@
   align-items: center;
   gap: 8px;
   width: 210px;
-  min-height: 40px;
-  padding: 0 11px;
+  min-height: 38px;
+  padding: 0 10px;
   border: 1px solid $line;
-  border-radius: 10px;
-  background-color: $surface-soft;
+  border-radius: 0;
+  background-color: transparent;
   transition: border-color 0.2s $ease-out, background-color 0.2s $ease-out;
 
   svg {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
     flex: none;
     fill: none;
     stroke: $muted;
-    stroke-width: 1.8;
+    stroke-width: 1.7;
     stroke-linecap: round;
   }
 
   input {
     width: 100%;
     min-width: 0;
-    height: 38px;
+    height: 36px;
     padding: 0;
     border: 0;
     background: transparent;
     color: $ink;
-    font-size: 13px;
+    font-family: $font-mono;
+    font-size: 11px;
+    letter-spacing: 0.06em;
 
     &::placeholder {
       color: $muted;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 9px;
     }
 
     &:focus {
@@ -109,24 +140,29 @@
 .topbar-auth-link {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 38px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 0;
   color: $ink;
-  font-size: 13px;
-  font-weight: 600;
+  font-family: $font-mono;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 
   &:hover {
     background-color: $surface-soft;
   }
 
   &--join {
-    background-color: $blue;
-    color: #fff;
+    background-color: $ink;
+    color: $surface;
     padding: 0 14px;
+    border: 1px solid $ink;
 
     &:hover {
-      background-color: $blue-hover;
+      background-color: $blue;
+      border-color: $blue;
+      color: #fff;
     }
   }
 }
@@ -164,12 +200,12 @@
   z-index: 90;
   display: flex;
   flex-direction: column;
-  min-width: 210px;
+  min-width: 220px;
   padding: 6px;
   background-color: $surface;
-  border: 1px solid $line;
-  border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  border: 1px solid $ink;
+  border-radius: 0;
+  box-shadow: 8px 8px 0 rgba(10, 9, 8, 0.14);
 
   a,
   button {
@@ -178,11 +214,14 @@
     min-height: 40px;
     padding: 0 12px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 0;
     background: transparent;
     color: $ink;
-    font-size: 13px;
+    font-family: $font-mono;
+    font-size: 10px;
+    letter-spacing: 0.08em;
     text-align: left;
+    text-transform: uppercase;
 
     &:hover {
       background-color: $surface-soft;
@@ -251,21 +290,24 @@
   min-height: 44px;
   padding: 0 9px;
   border: 0;
-  border-radius: $radius-control;
+  border-radius: 0;
   background: none;
   color: $ink;
-  font-size: 14px;
-  font-weight: 500;
+  font-family: $font-mono;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
   line-height: 1;
+  text-transform: uppercase;
   white-space: nowrap;
   transition: background-color 0.2s $ease-out, color 0.2s $ease-out;
 
   svg {
-    width: 23px;
-    height: 23px;
+    width: 19px;
+    height: 19px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.7;
+    stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -275,10 +317,10 @@
   }
 
   &.is-active {
-    font-weight: 700;
+    color: $blue-ink;
 
     svg {
-      stroke-width: 2.15;
+      stroke-width: 2;
     }
   }
 
@@ -367,16 +409,25 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    min-height: 54px;
+    min-height: 56px;
     padding: 0 14px;
-    background-color: rgba(255, 255, 255, 0.96);
-    border-bottom: 1px solid $line;
+    background-color: rgba(247, 242, 231, 0.96);
+    border-top: 5px solid $ink;
+    border-bottom: 1px solid $ink;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 
     .brand-wordmark {
-      font-size: 23px;
+      font-size: 27px;
     }
+
+    .brand-sub {
+      display: none;
+    }
+  }
+
+  html[data-theme="dark"] .mobile-bar {
+    background-color: rgba(23, 19, 16, 0.96);
   }
 
   .mobile-bar-actions {
@@ -429,8 +480,11 @@
     min-height: 44px;
     padding: 0 10px;
     color: $blue-ink;
-    font-size: 14px;
-    font-weight: 600;
+    font-family: $font-mono;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   .mobile-dock {
@@ -443,10 +497,14 @@
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     padding-bottom: env(safe-area-inset-bottom);
-    background-color: rgba(255, 255, 255, 0.97);
-    border-top: 1px solid $line;
+    background-color: rgba(247, 242, 231, 0.97);
+    border-top: 1px solid $ink;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+  }
+
+  html[data-theme="dark"] .mobile-dock {
+    background-color: rgba(23, 19, 16, 0.97);
   }
 
   .dock-link {
@@ -459,24 +517,27 @@
     min-height: 54px;
     padding: 5px 2px;
     color: $muted;
-    font-size: 10px;
-    font-weight: 500;
+    font-family: $font-mono;
+    font-size: 8px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
     line-height: 1.1;
+    text-transform: uppercase;
     transition: color 0.2s $ease-out;
 
     svg {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       fill: none;
       stroke: currentColor;
-      stroke-width: 1.7;
+      stroke-width: 1.6;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
     &.is-active {
-      color: $ink-strong;
-      font-weight: 700;
+      color: $blue-ink;
+      font-weight: 500;
 
       svg {
         stroke-width: 2.15;

@@ -104,11 +104,32 @@ const Feed = ({ scope = "explore" }) => {
       >
         {followingScope && user && !initializing && <StoryRail />}
 
+        {!followingScope && (
+          <header className="contact-masthead">
+            <div className="contact-masthead-meta">
+              <span>PhotoSocial / Public archive</span>
+              <span>Issue 01 — {new Date().getFullYear()}</span>
+            </div>
+            <h1>
+              The public <em>contact sheet.</em>
+            </h1>
+            <div className="contact-masthead-foot">
+              <p>
+                Every frame is a post. Follow the people whose photographs you want to see again,
+                or browse the public archive as a guest.
+              </p>
+              <span className="contact-masthead-stamp">Developed in the open</span>
+            </div>
+          </header>
+        )}
+
         <FeedTabs scope={scope} signedIn={Boolean(user)} />
 
-        <h1 className={followingScope ? "sr-only" : "explore-title"}>
-          {followingScope ? "Following" : "Explore"}
-        </h1>
+        {followingScope ? (
+          <h1 className="following-title">
+            Following <span>/ frame by frame</span>
+          </h1>
+        ) : null}
 
         {!user && !initializing && (
           <div className="guest-note">

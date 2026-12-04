@@ -242,8 +242,9 @@ const Navbar = () => {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <Link to="/" className="brand-wordmark" aria-label="PhotoSocial home">
-            PhotoSocial
+          <Link to="/" className="brand-lockup" aria-label="PhotoSocial home">
+            <span className="brand-wordmark">PhotoSocial</span>
+            <span className="brand-sub">A public contact sheet</span>
           </Link>
 
           <nav className="topbar-nav" aria-label="Primary">
@@ -294,8 +295,9 @@ const Navbar = () => {
       </header>
 
       <header className="mobile-bar">
-        <Link to="/" className="brand-wordmark" aria-label="PhotoSocial home">
-          PhotoSocial
+        <Link to="/" className="brand-lockup" aria-label="PhotoSocial home">
+          <span className="brand-wordmark">PhotoSocial</span>
+          <span className="brand-sub">Public contact sheet</span>
         </Link>
 
         <div className="mobile-bar-actions">
