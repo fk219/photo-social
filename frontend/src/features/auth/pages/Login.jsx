@@ -17,6 +17,7 @@ const Login = () => {
   const [form, setForm] = useState({ username: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
+  const [suspended, setSuspended] = useState(false);
   const [demoFilled, setDemoFilled] = useState(false);
 
   const redirectTo = location.state?.from?.pathname || "/";
@@ -27,6 +28,7 @@ const Login = () => {
     setFieldErrors((current) => ({ ...current, [field]: undefined }));
     setError("");
     setDemoFilled(false);
+    setSuspended(false);
   };
 
   const validate = () => {
@@ -56,6 +58,7 @@ const Login = () => {
       await handleLogin(form.username.trim(), form.password);
       navigate(redirectTo, { replace: true });
     } catch (err) {
+      setSuspended(err?.response?.data?.code === "ACCOUNT_SUSPENDED");
       setError(
         getErrorMessage(
           err,
@@ -87,6 +90,14 @@ const Login = () => {
           {error && (
             <p className="form-error" role="alert">
               {error}
+            </p>
+          )}
+
+          {suspended && (
+            <p className="auth-switch">
+              <Link to="/appeal" state={{ email: form.username }}>
+                Appeal this suspension
+              </Link>
             </p>
           )}
 

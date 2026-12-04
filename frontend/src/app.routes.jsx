@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { createBrowserRouter, Navigate, Outlet, useLocation } from "react-router-dom";
 import Login from "./features/auth/pages/Login";
 import Register from "./features/auth/pages/Register";
+import Appeal from "./features/auth/pages/Appeal";
 import Feed from "./features/posts/pages/Feed";
 import Profile from "./features/users/pages/Profile";
 import Privacy from "./features/legal/pages/Privacy";
@@ -60,6 +61,7 @@ export const routes = createBrowserRouter([
       { path: "/u/:username", element: <Profile /> },
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
+      { path: "/appeal", element: <Appeal /> },
       { path: "/privacy", element: <Privacy /> },
       { path: "/terms", element: <Terms /> },
       {

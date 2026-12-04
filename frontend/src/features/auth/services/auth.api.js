@@ -27,3 +27,8 @@ export const logout = async () => {
   const response = await authApi.post("/logout");
   return response.data;
 };
+
+export const submitAppeal = async ({ email, password, reason }) => {
+  const response = await authApi.post("/appeal", { email, password, reason });
+  return response.data;
+};

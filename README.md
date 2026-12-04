@@ -359,8 +359,8 @@ The API suite covers health, guest Explore, auth guards, registration, login, pr
 - Guest Explore pages can be up to 60 seconds old, with a stale copy served for up to 10 minutes while a refresh runs.
 - Rate limits use express-rate-limit's in-memory store. They reset when the API restarts and are not shared across instances.
 - Deleting a post or account removes database records, but ImageKit originals remain at their URLs.
-- Moderation is operator-driven. User reports can be resolved or dismissed but are not auto-suspended; there is no appeal workflow or per-moderator identity beyond `operator`.
-- The moderation token is a shared operator secret, not a full RBAC system.
+- Moderation uses `moderator` and `admin` roles. The shared operator token remains as a demo path for the public control room; it is not the RBAC source of truth.
+- A suspended user submits one appeal at `/appeal` with their email, password, and a 20-1,000 character explanation. A moderator resolves it in the moderation queue. Appeal decisions are not emailed.
 - The feed is read-time fan-out, not a timeline store. The benchmark documents the measured read cost and the scale it covers.
 - The ImageKit mock is refused in production; uploads still need a live ImageKit key.
 - The API runs on a free Render instance, so cold starts can be slow.

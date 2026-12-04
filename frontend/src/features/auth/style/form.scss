@@ -66,6 +66,12 @@
   flex-direction: column;
   gap: 12px;
 
+  textarea {
+    min-height: 130px;
+    resize: vertical;
+    font: inherit;
+  }
+
   .form-error {
     margin-bottom: 2px;
   }
