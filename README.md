@@ -364,7 +364,7 @@ The API suite covers health, guest Explore, auth guards, registration, login, pr
 ## Limits and notes
 
 - The demo account is shared, so its posts, messages and likes are visible to other visitors. It cannot be deleted, have its password changed, or receive a reset link.
-- There is no email-verification flow. Password reset email is opt-in: `MAIL_MODE=log` prints links to the API log, and production returns `503 MAIL_NOT_CONFIGURED` until `MAIL_MODE=resend` and `RESEND_API_KEY` are set.
+- There is no email-verification flow. Password reset uses Resend from `no-reply@furqankhan.dev` on the deployed API; `MAIL_MODE=log` keeps links local in development. If the mail variables are missing, production returns `503 MAIL_NOT_CONFIGURED` instead of claiming a link was sent.
 - Direct messages use polling, not WebSockets. The chat poll runs only while the page is visible.
 - Guest Explore pages can be up to 60 seconds old, with a stale copy served for up to 10 minutes while a refresh runs.
 - Rate limits use express-rate-limit's in-memory store. They reset when the API restarts and are not shared across instances.
