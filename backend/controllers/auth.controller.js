@@ -326,6 +326,16 @@ const changePasswordController = async (req, res) => {
     user.password = await bcrypt.hash(newPassword, 10);
     user.tokenVersion = (user.tokenVersion ?? 0) + 1;
     await user.save();
+    await userModel.updateOne(
+        { _id: user._id },
+        {
+            $unset: {
+                resetTokenHash: 1,
+                resetTokenExpiresAt: 1,
+                resetRequestedAt: 1,
+            },
+        }
+    );
 
     res.clearCookie("token", cookieOptions);
 
