@@ -28,25 +28,30 @@ The Vite dev server proxies `/api` to the deployed Render API unless `VITE_API_U
 | `NODE_ENV` | No | `production` marks cookies Secure and refuses the ImageKit mock. |
 | `CORS_ORIGINS` | No | Extra comma-separated origins. Localhost and the canonical production app are always allowed. |
 | `MODERATION_TOKEN` | Production | Operator token for the moderation queue. In development the demo token `demo-moderator-key` is used. |
+| `FRONTEND_URL` | For reset email | Public web origin used in reset links. |
+| `MAIL_MODE` | For reset email | `log` prints links; `resend` sends through Resend. |
+| `RESEND_API_KEY` | For reset email | Resend API key. |
+| `EMAIL_FROM` | No | Sender address; defaults to `no-reply@furqankhan.dev`. |
+| `RESET_TOKEN_TTL_MINUTES` | No | Reset link lifetime; defaults to 30. |
 | `IMAGEKIT_MOCK` | Test only | `1` returns deterministic mock media URLs outside production. |
 | `VITE_API_URL` | Web | Optional API origin for local development. |
 
-The demo account is `demo_photo` / `DemoPhotoSocial2026!`. It is shared and cannot change its password or delete itself.
+The demo account is `demo_photo` / `DemoPhotoSocial2026!`. It is shared and cannot change its password, delete itself or receive a reset link.
 
 ## Verify
 
 ```bash
 cd backend
-npm test          # 11 API tests, in-memory MongoDB
+npm test          # 46 API tests, in-memory MongoDB
 npm run bench     # feed benchmark
 
 cd ../frontend
 npm run lint
 npm run build
-npm run test:e2e  # Playwright: login, publish, like, save, search
+npm run test:e2e  # Playwright: login, publish, like, save, search, password reset
 ```
 
-Playwright starts `backend/scripts/e2e-server.js` on 3006 with an in-memory MongoDB, a seeded demo account, two seed posts, and `IMAGEKIT_MOCK=1`. It does not touch Atlas or ImageKit.
+Playwright starts `backend/scripts/e2e-server.js` on 3006 with an in-memory MongoDB, a seeded demo account, two seed posts, and `IMAGEKIT_MOCK=1`. It does not touch Atlas or ImageKit. The recovery flow reads the test-only reset token from the API response, opens the reset page, sets a new password, and signs in.
 
 ## Moderation queue
 

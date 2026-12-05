@@ -34,7 +34,7 @@ const Login = () => {
   const validate = () => {
     const next = {};
 
-    if (!form.username.trim()) next.username = "Enter your username.";
+    if (!form.username.trim()) next.username = "Enter your username or email.";
     if (!form.password) next.password = "Enter your password.";
 
     setFieldErrors(next);
@@ -103,7 +103,7 @@ const Login = () => {
 
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
             <div className="field">
-              <label htmlFor="login-username">Username</label>
+              <label htmlFor="login-username">Username or email</label>
               <input
                 id="login-username"
                 name="username"
@@ -111,7 +111,7 @@ const Login = () => {
                 autoComplete="username"
                 value={form.username}
                 onChange={updateField("username")}
-                placeholder="yourname"
+                placeholder="yourname or you@example.com"
                 aria-invalid={Boolean(fieldErrors.username)}
                 aria-describedby={
                   fieldErrors.username ? "login-username-error" : undefined
@@ -146,6 +146,10 @@ const Login = () => {
                   {fieldErrors.password}
                 </p>
               )}
+            </div>
+
+            <div className="auth-meta">
+              <Link to="/forgot-password">Forgot password?</Link>
             </div>
 
             <button

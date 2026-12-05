@@ -82,6 +82,26 @@
   margin-top: 4px;
 }
 
+.auth-meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -2px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: $blue-ink;
+    font-size: 12px;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
 .auth-card .form-error,
 .auth-card .form-notice {
   margin-bottom: 14px;

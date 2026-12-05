@@ -25,6 +25,13 @@ const errorHandler = (err, req, res, next) => {
         });
     }
 
+    if (Number.isInteger(err?.statusCode) && err.statusCode >= 400) {
+        return res.status(err.statusCode).json({
+            message: err.message,
+            ...(err.code ? { code: err.code } : {}),
+        });
+    }
+
     if (err?.status === 400 || err?.statusCode === 400) {
         return res.status(400).json({ message: err.message });
     }

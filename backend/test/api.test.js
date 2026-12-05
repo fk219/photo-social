@@ -2,6 +2,7 @@ const { after, before, beforeEach, test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 process.env.NODE_ENV = 'test';
@@ -311,4 +312,150 @@ test('blocking an author removes their posts from the viewer feed and search', a
     .get('/api/search?q=blocked-author-post&type=posts')
     .set('Cookie', aliceCookie);
   assert.equal(search.body.posts.length, 0);
+});
+
+test('password recovery gives the same response for known and unknown emails', async () => {
+  await register('recover');
+
+  const known = await request(app)
+    .post('/api/auth/forgot-password')
+    .send({ email: 'recover@example.com' });
+  assert.equal(known.status, 202);
+  assert.equal(typeof known.body.devResetToken, 'string');
+
+  const unknown = await request(app)
+    .post('/api/auth/forgot-password')
+    .send({ email: 'missing@example.com' });
+  assert.equal(unknown.status, 202);
+  assert.equal(unknown.body.devResetToken, undefined);
+  assert.equal(unknown.body.message, known.body.message);
+
+  const valid = await request(app).get(
+    `/api/auth/reset-password/validate?token=${known.body.devResetToken}`
+  );
+  assert.equal(valid.status, 200);
+  assert.equal(valid.body.valid, true);
+});
+
+test('a reset changes the password, revokes old sessions and is single-use', async () => {
+  const cookie = await register('resetter');
+  const user = await userModel.findOne({ username: 'resetter' }).lean();
+
+  const forgot = await request(app)
+    .post('/api/auth/forgot-password')
+    .send({ email: 'RESETTER@example.com' });
+  assert.equal(forgot.status, 202);
+
+  const reset = await request(app)
+    .post('/api/auth/reset-password')
+    .send({
+      token: forgot.body.devResetToken,
+      newPassword: 'newstrongpass456',
+    });
+  assert.equal(reset.status, 200);
+
+  const oldSession = await request(app)
+    .get('/api/auth/get-me')
+    .set('Cookie', cookie);
+  assert.equal(oldSession.status, 401);
+
+  const oldLogin = await request(app)
+    .post('/api/auth/login')
+    .send({ username: 'resetter', password: 'strongpass123' });
+  assert.equal(oldLogin.status, 401);
+
+  const newLogin = await request(app)
+    .post('/api/auth/login')
+    .send({ email: 'resetter@example.com', password: 'newstrongpass456' });
+  assert.equal(newLogin.status, 200);
+
+  const updated = await userModel.findById(user._id).lean();
+  assert.ok(updated.tokenVersion > (user.tokenVersion ?? 0));
+
+  const replay = await request(app)
+    .post('/api/auth/reset-password')
+    .send({
+      token: forgot.body.devResetToken,
+      newPassword: 'anotherpass789',
+    });
+  assert.equal(replay.status, 400);
+});
+
+test('an expired reset token is rejected', async () => {
+  await register('expired');
+  const forgot = await request(app)
+    .post('/api/auth/forgot-password')
+    .send({ email: 'expired@example.com' });
+
+  await userModel.updateOne(
+    { username: 'expired' },
+    { $set: { resetTokenExpiresAt: new Date(Date.now() - 1000) } }
+  );
+
+  const validate = await request(app).get(
+    `/api/auth/reset-password/validate?token=${forgot.body.devResetToken}`
+  );
+  assert.equal(validate.status, 400);
+
+  const reset = await request(app)
+    .post('/api/auth/reset-password')
+    .send({
+      token: forgot.body.devResetToken,
+      newPassword: 'newstrongpass456',
+    });
+  assert.equal(reset.status, 400);
+});
+
+test('recovery is case-insensitive and does not reset the demo account', async () => {
+  const password = await bcrypt.hash('strongpass123', 4);
+  await userModel.create({
+    username: 'mixed_case',
+    email: 'Mixed.Case@Example.com',
+    password,
+    name: 'Mixed Case',
+  });
+  await userModel.create({
+    username: 'demo_photo',
+    email: 'demo@photosocial.local',
+    password,
+    name: 'Demo',
+  });
+
+  const mixed = await request(app)
+    .post('/api/auth/forgot-password')
+    .send({ email: 'mixed.case@example.com' });
+  assert.equal(mixed.status, 202);
+  assert.equal(typeof mixed.body.devResetToken, 'string');
+
+  const demo = await request(app)
+    .post('/api/auth/forgot-password')
+    .send({ email: 'demo@photosocial.local' });
+  assert.equal(demo.status, 202);
+  assert.equal(demo.body.devResetToken, undefined);
+});
+
+test('production refuses recovery mail when the transport is not configured', async () => {
+  const previous = {
+    NODE_ENV: process.env.NODE_ENV,
+    MAIL_MODE: process.env.MAIL_MODE,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+  };
+  process.env.NODE_ENV = 'production';
+  delete process.env.MAIL_MODE;
+  delete process.env.RESEND_API_KEY;
+
+  try {
+    const response = await request(app)
+      .post('/api/auth/forgot-password')
+      .send({ email: 'anyone@example.com' });
+
+    assert.equal(response.status, 503);
+    assert.equal(response.body.code, 'MAIL_NOT_CONFIGURED');
+  } finally {
+    process.env.NODE_ENV = previous.NODE_ENV;
+    if (previous.MAIL_MODE === undefined) delete process.env.MAIL_MODE;
+    else process.env.MAIL_MODE = previous.MAIL_MODE;
+    if (previous.RESEND_API_KEY === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = previous.RESEND_API_KEY;
+  }
 });

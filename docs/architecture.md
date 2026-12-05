@@ -61,12 +61,12 @@ User reports can be resolved or dismissed but not auto-suspended. That gap is do
 - `follows` use `status` (`approved` / `rejected`); feed and counts exclude rejected rows.
 - `blocks` are checked on feed, post detail, likes, comments, follows, search and reports.
 - Stories use a MongoDB TTL index for 24-hour expiry.
-- Sessions carry `tokenVersion`; a password change or logout blacklists the token.
+- Sessions carry `tokenVersion`; a password change, password reset or logout blacklists or versions out the token.
 
 ## Tests and evidence
 
-- 11 API tests: health, guest feed, auth guards, registration, login, profile, post authorization, search, cursor pagination, moderation hide/restore, comment hide, block filtering.
-- Playwright: demo login, seeded feed, photo publish through the ImageKit mock, like, save, search.
+- 46 API tests: health, guest feed, auth guards, registration, login, profile, post authorization, search, cursor pagination, moderation hide/restore, comment hide, block filtering, and password recovery.
+- Playwright: demo login, seeded feed, photo publish through the ImageKit mock, like, save, search, and a password reset through the token test hook.
 - Feed benchmark: 10,000 posts / 10,000 likes / 5,000 comments / 3,000 follows; public p50 40.92 ms, p95 75.26 ms; following p50 51.83 ms, p95 111.89 ms.
 - Full numbers and caveats: `performance.md`.
 
@@ -76,6 +76,6 @@ User reports can be resolved or dismissed but not auto-suspended. That gap is do
 - Guest feed cache is process-local; multiple instances do not share it.
 - Rate limits are process-local.
 - ImageKit is a hard external dependency for uploads; the test hook is refused in production.
-- No email verification, password reset, WebSocket messaging, or automated user suspension.
+- No email verification, WebSocket messaging, or fully automated suspension review. Password reset email is opt-in and fails closed in production until Resend is configured.
 - Media originals are not deleted when a post is deleted; only database records are removed.
 - No raw image moderation; hiding is operator-driven.

@@ -38,6 +38,18 @@ const userSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
+        resetTokenHash: {
+            type: String,
+            select: false,
+        },
+        resetTokenExpiresAt: {
+            type: Date,
+            select: false,
+        },
+        resetRequestedAt: {
+            type: Date,
+            select: false,
+        },
         role: {
             type: String,
             enum: ["user", "moderator", "admin"],
@@ -89,6 +101,11 @@ const userSchema = new mongoose.Schema(
         },
     },
     { timestamps: true }
+);
+
+userSchema.index(
+    { resetTokenHash: 1 },
+    { sparse: true, name: "password_reset_token" }
 );
 
 const userModel = mongoose.model("users", userSchema);

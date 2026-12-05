@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect } from "react";
 import { createBrowserRouter, Navigate, Outlet, useLocation } from "react-router-dom";
 import Login from "./features/auth/pages/Login";
 import Register from "./features/auth/pages/Register";
+import ForgotPassword from "./features/auth/pages/ForgotPassword";
+import ResetPassword from "./features/auth/pages/ResetPassword";
 import Appeal from "./features/auth/pages/Appeal";
 import Feed from "./features/posts/pages/Feed";
 import Profile from "./features/users/pages/Profile";
@@ -29,7 +31,12 @@ const RouteFallback = () => (
 
 const Layout = () => {
   const location = useLocation();
-  const bare = location.pathname === "/login" || location.pathname === "/register";
+  const bare = [
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+  ].includes(location.pathname);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -61,6 +68,8 @@ export const routes = createBrowserRouter([
       { path: "/u/:username", element: <Profile /> },
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
+      { path: "/forgot-password", element: <ForgotPassword /> },
+      { path: "/reset-password", element: <ResetPassword /> },
       { path: "/appeal", element: <Appeal /> },
       { path: "/privacy", element: <Privacy /> },
       { path: "/terms", element: <Terms /> },

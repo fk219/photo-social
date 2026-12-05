@@ -14,12 +14,27 @@ const reportModel = require("../models/report.model");
 const commentLikeModel = require("../models/commentLike.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const {
+    emailLookup,
+    hashResetToken,
+    newResetToken,
+    normalizeEmail,
+    resetTokenExpiresAt,
+} = require("../utils/recovery");
+const {
+    assertMailConfigured,
+    sendPasswordResetEmail,
+} = require("../utils/mail");
 
 const BIO_LIMIT = 160;
 const NAME_LIMIT = 60;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DEMO_EMAIL = "demo@photosocial.local";
+const RESET_MESSAGE =
+    "If that email belongs to an account, a reset link is on its way.";
+const RESET_INVALID = "This reset link is invalid or has expired.";
 
 const cookieOptions = {
     httpOnly: true,
@@ -74,11 +89,17 @@ const registerController = async (req, res) => {
     } = req.body ?? {};
     const cleanUsername =
         typeof username === "string" ? username.trim() : "";
-    const cleanEmail = typeof email === "string" ? email.trim() : "";
+    const cleanEmail = normalizeEmail(email);
 
     if (!cleanUsername || !cleanEmail || typeof password !== "string") {
         return res.status(400).json({
             message: "Username, email and password are required.",
+        });
+    }
+
+    if (!EMAIL_PATTERN.test(cleanEmail)) {
+        return res.status(400).json({
+            message: "Use a valid email address.",
         });
     }
 
@@ -117,14 +138,14 @@ const registerController = async (req, res) => {
     }
 
     const isUserAlreadyExists = await userModel.findOne({
-        $or: [{ email: cleanEmail }, { username: cleanUsername }],
+        $or: [emailLookup(cleanEmail), { username: cleanUsername }],
     });
 
     if (isUserAlreadyExists) {
         return res.status(409).json({
             message:
                 "User Already Exists: " +
-                (isUserAlreadyExists.email === cleanEmail
+                (normalizeEmail(isUserAlreadyExists.email) === cleanEmail
                     ? "Email Already Exists"
                     : "Username Already Exists!"),
         });
@@ -165,7 +186,7 @@ const loginController = async (req, res) => {
     const { username, email, password } = req.body ?? {};
     const identifier = {
         username: typeof username === "string" ? username.trim() : "",
-        email: typeof email === "string" ? email.trim() : "",
+        email: normalizeEmail(email),
     };
 
     if (
@@ -183,7 +204,7 @@ const loginController = async (req, res) => {
                 ...(identifier.username
                     ? [{ username: identifier.username }]
                     : []),
-                ...(identifier.email ? [{ email: identifier.email }] : []),
+                ...(identifier.email ? [emailLookup(identifier.email)] : []),
             ],
         })
         .select("+password");
@@ -679,6 +700,145 @@ const deleteAccountController = async (req, res) => {
     });
 };
 
+const forgotPasswordController = async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const email = normalizeEmail(req.body?.email);
+
+    if (!EMAIL_PATTERN.test(email)) {
+        return res.status(400).json({ message: "Use a valid email address." });
+    }
+
+    assertMailConfigured();
+
+    const user = await userModel
+        .findOne(emailLookup(email))
+        .select("username email name")
+        .lean();
+
+    if (!user || normalizeEmail(user.email) === DEMO_EMAIL) {
+        return res.status(202).json({ message: RESET_MESSAGE });
+    }
+
+    const token = newResetToken();
+
+    await userModel.updateOne(
+        { _id: user._id },
+        {
+            $set: {
+                resetTokenHash: hashResetToken(token),
+                resetTokenExpiresAt: resetTokenExpiresAt(),
+                resetRequestedAt: new Date(),
+            },
+        }
+    );
+
+    await sendPasswordResetEmail({
+        to: user.email,
+        name: user.name,
+        username: user.username,
+        token,
+    }).catch((error) => {
+        console.error("Password reset email failed:", error.message);
+    });
+
+    return res.status(202).json({
+        message: RESET_MESSAGE,
+        ...(process.env.NODE_ENV === "test" ? { devResetToken: token } : {}),
+    });
+};
+
+const validateResetTokenController = async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const token = typeof req.query?.token === "string" ? req.query.token.trim() : "";
+
+    if (token.length < 32 || token.length > 256) {
+        return res.status(400).json({ message: RESET_INVALID });
+    }
+
+    const user = await userModel
+        .findOne({
+            resetTokenHash: hashResetToken(token),
+            resetTokenExpiresAt: { $gt: new Date() },
+        })
+        .select("_id")
+        .lean();
+
+    if (!user) {
+        return res.status(400).json({ message: RESET_INVALID });
+    }
+
+    return res.status(200).json({ valid: true });
+};
+
+const resetPasswordController = async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const { token, newPassword } = req.body ?? {};
+
+    if (typeof token !== "string" || token.trim().length < 32) {
+        return res.status(400).json({ message: RESET_INVALID });
+    }
+
+    if (token.trim().length > 256) {
+        return res.status(400).json({ message: RESET_INVALID });
+    }
+
+    if (
+        typeof newPassword !== "string" ||
+        newPassword.length < PASSWORD_MIN ||
+        newPassword.length > PASSWORD_MAX
+    ) {
+        return res.status(400).json({
+            message: `New password must be between ${PASSWORD_MIN} and ${PASSWORD_MAX} characters.`,
+        });
+    }
+
+    const resetToken = token.trim();
+    const tokenHash = hashResetToken(resetToken);
+    const user = await userModel
+        .findOne({
+            resetTokenHash: tokenHash,
+            resetTokenExpiresAt: { $gt: new Date() },
+        })
+        .select("email tokenVersion")
+        .lean();
+
+    if (!user) {
+        return res.status(400).json({ message: RESET_INVALID });
+    }
+
+    if (normalizeEmail(user.email) === DEMO_EMAIL) {
+        return res.status(403).json({
+            message: "The shared demo account cannot reset its password.",
+        });
+    }
+
+    const password = await bcrypt.hash(newPassword, 10);
+    const result = await userModel.updateOne(
+        { _id: user._id, resetTokenHash: tokenHash },
+        {
+            $set: {
+                password,
+                tokenVersion: Number(user.tokenVersion ?? 0) + 1,
+            },
+            $unset: {
+                resetTokenHash: 1,
+                resetTokenExpiresAt: 1,
+                resetRequestedAt: 1,
+            },
+        }
+    );
+
+    if (!result.matchedCount) {
+        return res.status(400).json({ message: RESET_INVALID });
+    }
+
+    res.clearCookie("token", cookieOptions);
+
+    return res.status(200).json({
+        message: "Password reset. Sign in with the new password.",
+    });
+};
+
 const submitAppealController = async (req, res) => {
     const { email, password, reason } = req.body ?? {};
 
@@ -693,7 +853,9 @@ const submitAppealController = async (req, res) => {
         });
     }
 
-    const user = await userModel.findOne({ email: email.trim().toLowerCase() }).select("+password");
+    const user = await userModel
+        .findOne(emailLookup(email))
+        .select("+password");
     if (!user) {
         return res.status(401).json({ message: "Invalid email or password." });
     }
@@ -735,5 +897,8 @@ module.exports = {
     changePasswordController,
     exportAccountController,
     deleteAccountController,
+    forgotPasswordController,
+    validateResetTokenController,
+    resetPasswordController,
     submitAppealController,
 };

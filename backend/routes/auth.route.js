@@ -12,6 +12,9 @@ const {
   changePasswordController,
   exportAccountController,
   deleteAccountController,
+  forgotPasswordController,
+  validateResetTokenController,
+  resetPasswordController,
   submitAppealController,
 } = require("../controllers/auth.controller");
 
@@ -21,6 +24,9 @@ authRouter.use(authLimiter);
 
 authRouter.post("/register", registerController);
 authRouter.post("/login", loginController);
+authRouter.post("/forgot-password", forgotPasswordController);
+authRouter.get("/reset-password/validate", validateResetTokenController);
+authRouter.post("/reset-password", resetPasswordController);
 authRouter.post("/appeal", submitAppealController);
 authRouter.get("/get-me", identifyUser, getMeController);
 authRouter.post("/logout", logoutController);

@@ -83,6 +83,7 @@ That combination means the social surface stays consistent: the same post object
 - Suggested accounts, followers and following lists, profile grid and shared post modal.
 - Edit name, bio and avatar; block and report accounts; report posts and comments.
 - Account settings with password change, JSON export, blocked-account management and account deletion.
+- The sign-in page offers a password-reset flow with a single-use email link that revokes older sessions.
 - The shared demo account is protected from password changes and deletion.
 
 **Moderation**
@@ -102,7 +103,8 @@ That combination means the social surface stays consistent: the same post object
 - `helmet` headers, compression and a 1 MB JSON body limit.
 - Per-IP limits: auth 10/min, account changes 5/min, post routes 30/min, social routes 60/min, avatar and story uploads 10/min.
 - A one-day JWT in an `httpOnly`, `SameSite=Lax` cookie, `Secure` in production, with bcryptjs password hashing.
-- Session JWTs carry a `tokenVersion`; a password change increments it and invalidates older tokens. Logout adds the token to a blacklist with a 24-hour TTL.
+- Session JWTs carry a `tokenVersion`; a password change or password reset increments it and invalidates older tokens. Logout adds the token to a blacklist with a 24-hour TTL.
+- Password reset links are random 32-byte bearer tokens. Only a SHA-256 hash and expiry are stored; a link works once and expires after 30 minutes by default.
 - CORS restricted to an allowlist, plus an origin check on non-GET requests.
 - Uploads are MIME-checked and signature-checked, capped at 5 MB, and stored in ImageKit.
 
@@ -205,6 +207,11 @@ On PowerShell, replace `cp` with `Copy-Item`.
 | `AUTO_SUSPEND_REPORT_THRESHOLD` | No | Open user reports that trigger automated suspension. Default 5; 0 disables it. |
 | `IMAGEKIT_MOCK` | Test only | `1` returns deterministic media URLs outside production |
 | `CORS_ORIGINS` | No | Extra comma-separated origins; localhost and the canonical production app are always allowed |
+| `FRONTEND_URL` | For reset email | Public web origin used in reset links; defaults to the production app in production |
+| `MAIL_MODE` | For reset email | `log` prints reset links; `resend` sends through Resend |
+| `RESEND_API_KEY` | For reset email | Resend key used by the reset mail transport |
+| `EMAIL_FROM` | No | Sender address; defaults to `no-reply@furqankhan.dev` |
+| `RESET_TOKEN_TTL_MINUTES` | No | Reset link lifetime; defaults to 30, minimum 5 |
 | `VITE_API_URL` | No | Frontend API origin for local development; production uses the `/api` rewrite |
 
 ### Demo access
@@ -221,6 +228,9 @@ The sign-in page can fill the shared demo account: `demo_photo` / `DemoPhotoSoci
 |---|---|---|
 | `POST` | `/api/auth/register` | Create an account and set the cookie |
 | `POST` | `/api/auth/login` | Sign in with username or email |
+| `POST` | `/api/auth/forgot-password` | Send a reset link without revealing whether the account exists |
+| `GET` | `/api/auth/reset-password/validate?token=` | Check a reset link without consuming it |
+| `POST` | `/api/auth/reset-password` | Set a new password, consume the link and revoke old sessions |
 | `GET` | `/api/auth/get-me` | Current user |
 | `POST` | `/api/auth/logout` | Clear the cookie and blacklist the token |
 | `PATCH` | `/api/auth/password` | Change password and sign out all sessions |
@@ -332,16 +342,16 @@ The benchmark bypasses the guest SWR cache, so it measures the uncached batched 
 
 ```bash
 cd backend
-npm test                     # 41 API tests against an in-memory MongoDB
+npm test                     # 46 API tests against an in-memory MongoDB
 npm run bench                # feed benchmark
 
 cd ../frontend
 npm run build                # production build
 npm run lint                 # ESLint
-npm run test:e2e             # Playwright: login, publish, like, save, search
+npm run test:e2e             # Playwright: login, publish, like, save, search, password reset
 ```
 
-The API suite covers health, guest Explore, auth guards, registration, login, profiles, post authorization, public search, cursor pagination, moderation hide/restore, comment hiding, and block filtering. Playwright starts the API with an in-memory MongoDB and `IMAGEKIT_MOCK=1`; it does not touch Atlas or ImageKit.
+The API suite covers health, guest Explore, auth guards, registration, login, profiles, post authorization, public search, cursor pagination, moderation hide/restore, comment hiding, block filtering, and password recovery. Playwright starts the API with an in-memory MongoDB and `IMAGEKIT_MOCK=1`; it does not touch Atlas or ImageKit. The forgot-password response includes `devResetToken` only under `NODE_ENV=test`, so the browser flow can follow the link without a mailbox.
 
 ## Deployment
 
@@ -353,8 +363,8 @@ The API suite covers health, guest Explore, auth guards, registration, login, pr
 
 ## Limits and notes
 
-- The demo account is shared, so its posts, messages and likes are visible to other visitors. It cannot be deleted or have its password changed.
-- There is no email verification or password-reset flow.
+- The demo account is shared, so its posts, messages and likes are visible to other visitors. It cannot be deleted, have its password changed, or receive a reset link.
+- There is no email-verification flow. Password reset email is opt-in: `MAIL_MODE=log` prints links to the API log, and production returns `503 MAIL_NOT_CONFIGURED` until `MAIL_MODE=resend` and `RESEND_API_KEY` are set.
 - Direct messages use polling, not WebSockets. The chat poll runs only while the page is visible.
 - Guest Explore pages can be up to 60 seconds old, with a stale copy served for up to 10 minutes while a refresh runs.
 - Rate limits use express-rate-limit's in-memory store. They reset when the API restarts and are not shared across instances.
