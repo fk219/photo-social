@@ -1,0 +1,10 @@
+flowchart LR
+  B[React 19 SPA<br/>Vercel] -->|/api rewrite| API[Express 5 API]
+  API --> AUTH[Cookie auth<br/>tokenVersion + blacklist]
+  API --> RL[Per-IP rate limits]
+  API --> DB[(MongoDB Atlas)]
+  API --> IK[ImageKit<br/>uploads + thumbnails]
+  API --> CACHE[Guest feed cache<br/>SWR 60s fresh / 10m stale]
+  API --> MOD[Operator queue<br/>hide restore dismiss suspend]
+  MOD -->|invalidate| CACHE
+  API --> H[/health + health/ready/]

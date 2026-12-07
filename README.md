@@ -8,6 +8,14 @@
 
 PhotoSocial is a photo-sharing app built around the whole social loop, not a single feed screen: photos, 24-hour stories, threaded comments, direct messages, notifications, search, saved posts and public profiles. It is for anyone who wants to see how those pieces behave together in one product. Part of [Furqan Khan's portfolio](https://furqankhan.dev).
 
+## Review this project
+
+- [Case study](docs/case-study.md): the social loop, read paths, moderation, and trade-offs.
+- [Architecture](docs/architecture.svg): SPA, API, cache, media, moderation, and database.
+- [90-second walkthrough](docs/walkthrough.md): the exact loop path and what to say.
+- [Security and performance pass](docs/security-performance.md): token revocation, rate limits, moderation integrity, and the feed benchmark.
+- [CI](https://github.com/fk219/photo-social/actions/workflows/ci.yml): 46 API tests plus Playwright flows.
+
 The visual direction is a public contact sheet: warm newsprint, black ink, safelight red, Instrument Serif, and numbered contact prints. It is a deliberate departure from the familiar blue-and-white social template.
 
 **Live:** https://photosocial.furqankhan.dev · **Source:** https://github.com/fk219/photo-social · **Case study:** https://furqankhan.dev
