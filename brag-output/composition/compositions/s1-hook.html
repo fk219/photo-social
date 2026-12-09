@@ -1,0 +1,63 @@
+﻿<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #efe9dc;
+      font-family: "Inter", sans-serif;
+      color: #171512;
+      overflow: hidden;
+    }
+    .s1-kicker {
+      position: absolute;
+      top: 72px;
+      left: 120px;
+      font-family: "Space Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(23, 21, 18, 0.55);
+    }
+    .s1-word {
+      position: absolute;
+      left: 110px;
+      top: 340px;
+      font-family: "EB Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: 280px;
+      line-height: 1;
+      color: #171512;
+    }
+    .s1-dot {
+      position: absolute;
+      left: 890px;
+      top: 560px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #c8442f;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+    <div id="s1-kicker-clip" class="clip" data-start="0.05" data-duration="3.15" data-track-index="2">
+      <p id="s1-kicker" class="s1-kicker">PHOTOSOCIAL - THE SOCIAL LOOP</p>
+    </div>
+    <div id="s1-word-clip" class="clip" data-start="0.2" data-duration="3" data-track-index="2">
+      <h1 id="s1-word" class="s1-word">One post.</h1>
+    </div>
+    <div id="s1-dot-clip" class="clip" data-start="1.15" data-duration="2.05" data-track-index="2">
+      <span id="s1-dot" class="s1-dot" data-layout-ignore></span>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s1-kicker", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s1-word", { opacity: 0, filter: "blur(12px)", y: 24 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.65, ease: "power4.out" }, 0.2);
+    tl.fromTo("#s1-dot", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.2)" }, 1.15);
+    tl.to(["#s1-word-clip", "#s1-kicker-clip", "#s1-dot-clip"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 2.85);
+    window.__timelines["s1"] = tl;
+  </script>
+</template>

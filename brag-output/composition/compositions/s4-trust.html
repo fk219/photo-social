@@ -1,0 +1,73 @@
+﻿<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #efe9dc;
+      font-family: "Inter", sans-serif;
+      color: #171512;
+      overflow: hidden;
+    }
+    .s4-line {
+      display: flex;
+      align-items: baseline;
+      gap: 34px;
+      margin-bottom: 46px;
+    }
+    .s4-num {
+      font-family: "Space Mono", monospace;
+      font-size: 28px;
+      color: #c8442f;
+      width: 60px;
+      flex-shrink: 0;
+    }
+    .s4-text {
+      font-family: "Space Mono", monospace;
+      font-size: 38px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #171512;
+    }
+    .s4-wrap {
+      position: absolute;
+      left: 320px;
+      top: 330px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+    <div id="s4-lines-clip" class="clip" data-start="0.05" data-duration="2.35" data-track-index="1">
+      <div id="s4-wrap" class="s4-wrap">
+        <div id="s4-l1" class="s4-line" style="opacity: 0">
+          <span class="s4-num">01</span>
+          <span class="s4-text">Token-gated queue</span>
+        </div>
+        <div id="s4-l2" class="s4-line" style="opacity: 0">
+          <span class="s4-num">02</span>
+          <span class="s4-text">Suspension revokes sessions</span>
+        </div>
+        <div id="s4-l3" class="s4-line" style="opacity: 0">
+          <span class="s4-num">03</span>
+          <span class="s4-text">One appeal.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SFX ticks -->
+    <audio id="s4-t1" data-start="0.28" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s4-t2" data-start="0.75" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s4-t3" data-start="1.15" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.to("#s4-l1", { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.28);
+    tl.to("#s4-l2", { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.75);
+    tl.to("#s4-l3", { opacity: 1, duration: 0.35, ease: "power2.out" }, 1.15);
+    tl.to("#s4-lines-clip", { opacity: 0, duration: 0.3, ease: "power2.in" }, 2.1);
+    window.__timelines["s4"] = tl;
+  </script>
+</template>
+

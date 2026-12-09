@@ -1,0 +1,139 @@
+﻿<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #efe9dc;
+      font-family: "Inter", sans-serif;
+      color: #171512;
+      overflow: hidden;
+    }
+    .s2-kicker {
+      position: absolute;
+      top: 72px;
+      left: 150px;
+      font-family: "Space Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(23, 21, 18, 0.55);
+    }
+    .s2-card {
+      position: absolute;
+      left: 330px;
+      top: 220px;
+      width: 700px;
+      background: #f7f2e7;
+      border: 1px solid rgba(23, 21, 18, 0.22);
+      border-radius: 4px;
+      padding: 34px;
+    }
+    .s2-num {
+      font-family: "Space Mono", monospace;
+      font-size: 20px;
+      color: rgb(195, 66, 46);
+      letter-spacing: 0.2em;
+    }
+    .s2-photo {
+      width: 100%;
+      height: 300px;
+      background: linear-gradient(135deg, #e6dfd0 0%, #d4c9b2 60%, #c2b394 100%);
+      border: 1px solid rgba(23, 21, 18, 0.18);
+      margin-top: 16px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .s2-photo-tag {
+      background: rgba(23, 21, 18, 0.82);
+      color: #efe9dc;
+      font-family: "Space Mono", monospace;
+      font-size: 17px;
+      padding: 6px 12px;
+      margin: 0 0 14px 14px;
+    }
+    .s2-caption {
+      font-size: 24px;
+      margin-top: 18px;
+      color: #171512;
+    }
+    .s2-actions {
+      display: flex;
+      gap: 26px;
+      margin-top: 20px;
+      font-family: "Space Mono", monospace;
+      font-size: 19px;
+      color: #6d655a;
+    }
+    .s2-actions .likes { color: #c8442f; font-weight: 700; }
+    .s2-comment {
+      position: absolute;
+      left: 1120px;
+      top: 460px;
+      width: 480px;
+      background: #f7f2e7;
+      border: 1px solid rgba(23, 21, 18, 0.22);
+      border-radius: 4px;
+      padding: 24px 28px;
+      font-size: 22px;
+    }
+    .s2-comment .who { color: #c8442f; font-weight: 700; }
+    .s2-share {
+      position: absolute;
+      left: 1120px;
+      top: 640px;
+      width: 480px;
+      border: 1px dashed rgba(23, 21, 18, 0.35);
+      border-radius: 4px;
+      padding: 20px 28px;
+      font-family: "Space Mono", monospace;
+      font-size: 20px;
+      color: #6d655a;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <div id="s2-kicker-clip" class="clip" data-start="0.05" data-duration="3.95" data-track-index="1">
+      <p id="s2-kicker" class="s2-kicker">Publish - Like - Comment - Save - Send</p>
+    </div>
+
+    <div id="s2-card-clip" class="clip" data-start="0.15" data-duration="3.85" data-track-index="2">
+      <div id="s2-card" class="s2-card">
+        <span class="s2-num">CONTACT 01</span>
+        <div class="s2-photo"><span class="s2-photo-tag">contact-print | f/8 | 1/250</span></div>
+        <p class="s2-caption">harbor fog, low tide - shot on the walk home.</p>
+        <div class="s2-actions">
+          <span class="likes" id="s2-likes">214 likes</span>
+          <span>3 comments</span>
+          <span>share</span>
+          <span>save</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="s2-comment-clip" class="clip" data-start="1.35" data-duration="2.65" data-track-index="3">
+      <div id="s2-comment" class="s2-comment">
+        <span class="who">@mira</span> - this framing is unreal. what time was it?
+      </div>
+    </div>
+
+    <div id="s2-share-clip" class="clip" data-start="2.4" data-duration="1.6" data-track-index="4">
+      <div id="s2-share" class="s2-share">sent in a DM &gt; /p/9f2a7c</div>
+    </div>
+
+    <!-- SFX -->
+    <audio id="s2-like" data-start="1.15" data-duration="0.06" data-track-index="8" data-volume="0.55" src="assets/sfx/click.ogg"></audio>
+    <audio id="s2-cmt" data-start="1.65" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s2-shr" data-start="2.45" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s2-kicker", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s2-card", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 0.15);
+    tl.fromTo("#s2-comment", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 1.35);
+    tl.fromTo("#s2-share", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 2.4);
+    tl.to("#s2-likes", { textContent: "215 likes", duration: 0.01 }, 1.18);
+    window.__timelines["s2"] = tl;
+  </script>
+</template>

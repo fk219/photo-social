@@ -1,0 +1,1 @@
+﻿PhotoSocial: a complete social photo loop. One post powers the feed, modal, saved grid, share sheet, and shared link - and when it's hidden, it's gone from all of them, cache included.
